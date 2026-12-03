@@ -1,0 +1,29 @@
+name: Deploy DWA virtual host
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: dwa-vhost-pracowniaterapii
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: dwa
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Validate deploy scripts
+        run: |
+          bash -n deploy/deploy-dwa-ci.sh
+          sh -n deploy/deploy-dwa-host.sh
+      - name: Apply virtual host
+        env:
+          SERVER_HOST: ${{ vars.SERVER_HOST }}
+          SERVER_USER: ${{ vars.SERVER_USER }}
+          SERVER_SSH_PORT: ${{ vars.SERVER_SSH_PORT }}
+          SERVER_SSH_PRIVATE_KEY: ${{ secrets.SERVER_SSH_PRIVATE_KEY }}
+          SERVER_SSH_KNOWN_HOSTS: ${{ secrets.SERVER_SSH_KNOWN_HOSTS }}
+        run: bash deploy/deploy-dwa-ci.sh

@@ -1,0 +1,11 @@
+# Install only after reviewing and validating with visudo.
+almalinux ALL=(root) NOPASSWD: /usr/sbin/nginx -t
+almalinux ALL=(root) NOPASSWD: /usr/bin/systemctl reload-or-restart nginx
+almalinux ALL=(root) NOPASSWD: /usr/bin/install -d -m 755 /var/www/html/.well-known/acme-challenge
+almalinux ALL=(root) NOPASSWD: /usr/bin/install -m 644 /projects/dwa-vhosts/pracowniaterapii/deploy/nginx-pracowniaterapii.host.conf /etc/nginx/conf.d/pracowniaterapii.conf
+almalinux ALL=(root) NOPASSWD: /usr/bin/install -m 644 /projects/dwa-vhosts/pracowniaterapii/deploy/nginx-pracowniaterapii.host-bootstrap.conf /etc/nginx/conf.d/pracowniaterapii.conf
+almalinux ALL=(root) NOPASSWD: /usr/bin/install -m 644 /projects/dwa-vhosts/pracowniaterapii/deploy/nginx-pracowniaterapii.host.previous.conf /etc/nginx/conf.d/pracowniaterapii.conf
+almalinux ALL=(root) NOPASSWD: /usr/bin/rm -f /etc/nginx/conf.d/pracowniaterapii.conf
+almalinux ALL=(root) NOPASSWD: /usr/bin/test -s /etc/letsencrypt/live/pracowniaterapii.com.pl/fullchain.pem
+almalinux ALL=(root) NOPASSWD: /usr/bin/test -s /etc/letsencrypt/live/pracowniaterapii.com.pl/privkey.pem
+almalinux ALL=(root) NOPASSWD: /usr/bin/certbot certonly --non-interactive --agree-tos --webroot --webroot-path /var/www/html --cert-name pracowniaterapii.com.pl --domain pracowniaterapii.com.pl --domain www.pracowniaterapii.com.pl --domain pracowniaterapii.w.korzec-it.pl --keep-until-expiring --deploy-hook /usr/bin/systemctl\ reload\ nginx
